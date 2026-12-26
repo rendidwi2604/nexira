@@ -4,7 +4,7 @@ import sharp from 'sharp';
 
 const portoDir = path.resolve('public/porto');
 
-const files = (await fs.readdir(portoDir)).filter((f) => f.toLowerCase().endsWith('.png'));
+const files = (await fs.readdir(portoDir)).filter((f) => /\.(png|jpe?g)$/i.test(f));
 
 let totalOrig = 0;
 let totalThumb = 0;
@@ -17,21 +17,21 @@ for (const file of files) {
   const stem = path.parse(file).name;
   const meta = await sharp(fullPath).metadata();
 
-  // 1. 480w responsive WebP (1x mobile / 3D ring side cards)
+  // 1. 480w responsive WebP
   const out480 = path.join(portoDir, `${stem}-480.webp`);
   await sharp(fullPath)
     .resize({ width: 480, withoutEnlargement: true })
-    .webp({ quality: 82, effort: 6 })
+    .webp({ quality: 83, effort: 6 })
     .toFile(out480);
 
-  // 2. 800w responsive WebP (2x Retina card thumbnail)
+  // 2. 960w responsive WebP (2x Retina for 460px square service card & portfolio cards)
   const out800 = path.join(portoDir, `${stem}-800.webp`);
   await sharp(fullPath)
-    .resize({ width: 800, withoutEnlargement: true })
-    .webp({ quality: 84, effort: 6 })
+    .resize({ width: 920, withoutEnlargement: true })
+    .webp({ quality: 85, effort: 6 })
     .toFile(out800);
 
-  // 3. High-res modal WebP (max 1440w for crisp case-study reading)
+  // 3. High-res modal WebP
   const outFull = path.join(portoDir, `${stem}.webp`);
   await sharp(fullPath)
     .resize({ width: 1440, withoutEnlargement: true })
@@ -49,5 +49,5 @@ for (const file of files) {
 }
 
 console.log(
-  `\nTotal PNG weight: ${(totalOrig / 1024 / 1024).toFixed(2)} MB -> Total 800w WebP weight: ${(totalThumb / 1024).toFixed(0)} KB`
+  `\nTotal source weight: ${(totalOrig / 1024 / 1024).toFixed(2)} MB -> Total 2x Retina WebP weight: ${(totalThumb / 1024).toFixed(0)} KB`
 );

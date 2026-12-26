@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <!-- Prevent dark/light mode FOUC before first paint -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('nexira-theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Nexira – Jasa Pembuatan Website, Aplikasi Web &amp; Desain UI/UX</title>
+    <meta
+      name="description"
+      content="Nexira adalah jasa pembuatan website, aplikasi web kustom, dashboard bisnis, dan desain UI/UX untuk UMKM serta startup. Cepat dibuka, responsif, dan mudah ditemukan di Google."
+    />
+    <meta
+      name="keywords"
+      content="jasa pembuatan website, jasa aplikasi web, desain UI/UX, pembuatan landing page, web developer Indonesia, jasa branding logo, Nexira"
+    />
+    <meta name="author" content="Nexira" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+
+    <link rel="canonical" href="https://nexira.id/" />
+    <link rel="alternate" hreflang="id-ID" href="https://nexira.id/" />
+    <link rel="alternate" hreflang="x-default" href="https://nexira.id/" />
+
+    <!-- Theme Colors & Icons -->
+    <meta name="theme-color" content="#f7f9fd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#020a1f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/webp" sizes="192x192" href="/logo-nexira-mark.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / WhatsApp / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Nexira" />
+    <meta
+      property="og:title"
+      content="Nexira – Jasa Pembuatan Website, Aplikasi Web &amp; Desain UI/UX"
+    />
+    <meta
+      property="og:description"
+      content="Website dan aplikasi buatan Nexira cepat dibuka, mudah dipakai, dan dirancang agar pengunjung berubah menjadi pesanan."
+    />
+    <meta property="og:url" content="https://nexira.id/" />
+    <meta property="og:image" content="https://nexira.id/og-nexira.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Nexira – Jasa Pembuatan Website, Aplikasi Web &amp; Desain UI/UX"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Nexira – Jasa Pembuatan Website, Aplikasi Web &amp; Desain UI/UX"
+    />
+    <meta
+      name="twitter:description"
+      content="Website dan aplikasi buatan Nexira cepat dibuka, mudah dipakai, dan dirancang agar pengunjung berubah menjadi pesanan."
+    />
+    <meta name="twitter:image" content="https://nexira.id/og-nexira.png" />
+
+    <!-- Non-render-blocking Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"
+      />
+    </noscript>
+
+    <!-- Schema.org JSON-LD Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://nexira.id/#organization",
+            "name": "Nexira",
+            "url": "https://nexira.id/",
+            "logo": "https://nexira.id/logo-nexira-light.png",
+            "image": "https://nexira.id/og-nexira.png",
+            "email": "hello@nexira.id",
+            "description": "Jasa pembuatan website, aplikasi web, dashboard kustom, desain UI/UX, dan identitas visual untuk UMKM serta startup.",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Indonesia"
+            },
+            "priceRange": "Rp 3.000.000 - Rp 50.000.000+",
+            "knowsAbout": [
+              "Pembuatan Website",
+              "Aplikasi Web & Dashboard",
+              "Desain UI/UX",
+              "Branding & Logo",
+              "Optimasi SEO & Kecepatan Website"
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Layanan Digital Nexira",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Website & Landing Page",
+                    "description": "Situs cepat dan responsif yang mudah ditemukan di Google."
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Aplikasi Web & Dashboard",
+                    "description": "Sistem kustom untuk bisnis: panel admin, laporan, dan pembayaran online."
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Desain UI/UX",
+                    "description": "Antarmuka yang jelas dan nyaman dipakai, dari riset pengguna sampai prototipe."
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Branding & Logo",
+                    "description": "Identitas visual yang konsisten di semua media."
+                  }
+                },
+                {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": "Perawatan & Optimasi",
+                    "description": "Pembaruan rutin, pemantauan, dan peningkatan kecepatan setelah rilis."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://nexira.id/#website",
+            "url": "https://nexira.id/",
+            "name": "Nexira",
+            "inLanguage": "id-ID",
+            "publisher": {
+              "@id": "https://nexira.id/#organization"
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <main style="max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif">
+        <h1>Nexira – Jasa Pembuatan Website, Aplikasi Web &amp; Desain Digital</h1>
+        <p>
+          Untuk UMKM &amp; startup yang ingin dipercaya dan dipilih pelanggan. Website dan aplikasi
+          buatan Nexira cepat dibuka, mudah dipakai, dan dirancang agar pengunjung berubah menjadi
+          pesanan.
+        </p>
+        <h2>Layanan Kami</h2>
+        <ul>
+          <li>Website &amp; landing page (React, Next.js, SEO)</li>
+          <li>Aplikasi web &amp; dashboard (Node.js, PostgreSQL, API)</li>
+          <li>Desain UI/UX (Figma, Prototipe, Riset)</li>
+          <li>Branding &amp; logo (Logo, Panduan merek)</li>
+          <li>Perawatan &amp; optimasi (Monitoring, Kecepatan)</li>
+        </ul>
+        <h2>Hubungi Kami</h2>
+        <p>Kirim brief proyek Anda ke <a href="mailto:hello@nexira.id">hello@nexira.id</a>.</p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-export const CONTACT_EMAIL = 'nexira@gmail.com';
+export const CONTACT_EMAIL = 'nexiraid@gmail.com';
 
 export const WHATSAPP_CONTACTS = [
   {

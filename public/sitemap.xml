@@ -1,9 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://nexira.id/</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://nexira.id/og-nexira.png</image:loc>
+      <image:title>Nexira – Jasa Pembuatan Website, Aplikasi Web &amp; Desain UI/UX</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/Acces.webp</image:loc>
+      <image:title>ACCES – Sistem Absensi Digital</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/landing_kost.webp</image:loc>
+      <image:title>Dotama Kost – Landing Page Kost Eksklusif Putri</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/sdatelemetry.webp</image:loc>
+      <image:title>Sistem Informasi Hidrologi – Dashboard Telemetri</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/landing_coffee.webp</image:loc>
+      <image:title>Dotama Coffee – Landing Page Kedai Kopi</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/Monfund.webp</image:loc>
+      <image:title>MonFund – Campus Crowdfunding Web3</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/landing_Laundry.webp</image:loc>
+      <image:title>Dotama Coin Laundry – Landing Page UMKM</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/Arindo.webp</image:loc>
+      <image:title>Arindo Pratama – Website Company Profile</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/Laundry.webp</image:loc>
+      <image:title>Project Laundry App – Desain UI/UX Mobile</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/serenity.webp</image:loc>
+      <image:title>Serenity – Aplikasi Komunitas &amp; Transparansi Kas</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nexira.id/porto/Library.webp</image:loc>
+      <image:title>E-Perpustakaan SMK Tadika Pertiwi</image:title>
+    </image:image>
   </url>
 </urlset>

@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
-import { BRIEF_OPTIONS } from '../data/nexira';
+import { Check, Copy, Mail } from 'lucide-react';
+import {
+  BRIEF_OPTIONS,
+  CONTACT_EMAIL,
+  WHATSAPP_CONTACTS,
+} from '../data/nexira';
+import { WhatsAppIcon } from './FloatingWhatsApp';
 import { FadeContent, Magnet } from './reactbits';
 
 const handleTilt = (e) => {
@@ -16,20 +21,16 @@ const handleUntilt = (e) => {
   e.currentTarget.style.transform = '';
 };
 
-export default function BriefForm() {
-  const [sel, setSel] = useState({ jenis: 0, dana: 1, waktu: 1 });
-  const [name, setName] = useState('');
+export default function BriefForm({ brief, setBrief, message }) {
   const [copied, setCopied] = useState(false);
 
-  const msg = `Halo Nexira, saya ${name.trim() || '[nama Anda]'}. Saya butuh ${BRIEF_OPTIONS.jenis[sel.jenis].toLowerCase()} dengan anggaran ${BRIEF_OPTIONS.dana[sel.dana].toLowerCase()} dan target ${BRIEF_OPTIONS.waktu[sel.waktu].toLowerCase()}.`;
-
-  const mailHref = `mailto:hello@nexira.id?subject=${encodeURIComponent(
-    'Proyek ' + BRIEF_OPTIONS.jenis[sel.jenis]
-  )}&body=${encodeURIComponent(msg)}`;
+  const subject = encodeURIComponent(`Proyek ${BRIEF_OPTIONS.jenis[brief.jenis]} – Nexira`);
+  const encodedMsg = encodeURIComponent(message);
+  const mailHref = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${encodedMsg}`;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(msg);
+      await navigator.clipboard.writeText(message);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -46,8 +47,8 @@ export default function BriefForm() {
             type="button"
             key={opt}
             className="chip"
-            aria-pressed={sel[key] === idx}
-            onClick={() => setSel((prev) => ({ ...prev, [key]: idx }))}
+            aria-pressed={brief[key] === idx}
+            onClick={() => setBrief((prev) => ({ ...prev, [key]: idx }))}
           >
             {opt}
           </button>
@@ -61,14 +62,32 @@ export default function BriefForm() {
       <FadeContent>
         <h2 id="kontak-heading">Ceritakan proyek Anda dalam tiga pilihan.</h2>
         <p className="lead">
-          Pilih yang paling sesuai. Kami balas dalam 1 hari kerja dengan estimasi waktu dan biaya.
+          Pilih yang paling sesuai. Pesan brief di samping otomatis terisi saat Anda klik tombol
+          WhatsApp maupun Email.
         </p>
-        <p className="lead" style={{ marginTop: 24 }}>
-          Atau tulis langsung ke{' '}
-          <a href="mailto:hello@nexira.id" className="contact-mail">
-            hello@nexira.id
+
+        <div className="ct-direct-list">
+          {WHATSAPP_CONTACTS.map((c) => (
+            <a
+              key={c.id}
+              href={`https://wa.me/${c.phone}?text=${encodedMsg}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ct-direct-item"
+            >
+              <WhatsAppIcon size={17} />
+              <span>
+                {c.label}: <strong>{c.display}</strong>
+              </span>
+            </a>
+          ))}
+          <a href={mailHref} className="ct-direct-item">
+            <Mail size={17} aria-hidden="true" />
+            <span>
+              Email: <strong>{CONTACT_EMAIL}</strong>
+            </span>
           </a>
-        </p>
+        </div>
       </FadeContent>
 
       <FadeContent delay={0.08}>
@@ -77,32 +96,59 @@ export default function BriefForm() {
           {renderGroup('dana', 'Anggaran')}
           {renderGroup('waktu', 'Target selesai')}
 
-          <h3>Nama Anda</h3>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Contoh: Rina dari Kopi Lumora"
-            aria-label="Nama Anda"
-          />
+          <div className="bf-grid-inputs">
+            <div>
+              <h3>Nama Anda</h3>
+              <input
+                value={brief.name}
+                onChange={(e) => setBrief((prev) => ({ ...prev, name: e.target.value }))}
+                placeholder="Contoh: Rina dari Kopi Lumora"
+                aria-label="Nama Anda"
+              />
+            </div>
+            <div>
+              <h3>Pesan tambahan (opsional)</h3>
+              <input
+                value={brief.note}
+                onChange={(e) => setBrief((prev) => ({ ...prev, note: e.target.value }))}
+                placeholder="Contoh: Butuh halaman katalog & booking"
+                aria-label="Pesan tambahan opsional"
+              />
+            </div>
+          </div>
 
-          <p className="msg" key={msg}>
-            {msg}
+          <p className="msg" key={message}>
+            {message}
           </p>
 
           <div className="bf-actions">
-            <Magnet strength={0.16}>
-              <a className="btn" href={mailHref}>
-                Kirim brief ini
-              </a>
-            </Magnet>
+            {WHATSAPP_CONTACTS.map((c, idx) => (
+              <Magnet key={c.id} strength={0.14}>
+                <a
+                  className={idx === 0 ? 'btn btn-wa' : 'btn-ghost btn-wa-alt'}
+                  href={`https://wa.me/${c.phone}?text=${encodedMsg}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <WhatsAppIcon size={16} />
+                  <span>{c.display}</span>
+                </a>
+              </Magnet>
+            ))}
+
+            <a className="btn-ghost" href={mailHref}>
+              <Mail size={15} aria-hidden="true" />
+              <span>Kirim Email</span>
+            </a>
+
             <button
               type="button"
               className="btn-ghost"
               onClick={handleCopy}
               aria-label="Salin teks brief"
             >
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-              <span>{copied ? 'Tersalin' : 'Salin teks'}</span>
+              {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>{copied ? 'Tersalin' : 'Salin'}</span>
             </button>
           </div>
         </div>

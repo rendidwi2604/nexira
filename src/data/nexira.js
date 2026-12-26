@@ -1,3 +1,20 @@
+export const CONTACT_EMAIL = 'nexira@gmail.com';
+
+export const WHATSAPP_CONTACTS = [
+  {
+    id: 'wa-1',
+    label: 'WhatsApp 1',
+    display: '0855-4016-4112',
+    phone: '6285540164112',
+  },
+  {
+    id: 'wa-2',
+    label: 'WhatsApp 2',
+    display: '0821-2409-8158',
+    phone: '6282124098158',
+  },
+];
+
 export const TECH_STACK = [
   'React',
   'Next.js',
@@ -243,3 +260,9 @@ export const BRIEF_OPTIONS = {
   dana: ['Di bawah 5 juta', '5–20 juta', '20–50 juta', 'Di atas 50 juta'],
   waktu: ['Secepatnya', '1–2 bulan', 'Fleksibel'],
 };
+
+export function buildBriefMessage({ jenis = 0, dana = 1, waktu = 1, name = '', note = '' }) {
+  const cleanName = name.trim() || '[nama Anda]';
+  const base = `Halo Nexira, saya ${cleanName}. Saya butuh ${BRIEF_OPTIONS.jenis[jenis].toLowerCase()} dengan anggaran ${BRIEF_OPTIONS.dana[dana].toLowerCase()} dan target ${BRIEF_OPTIONS.waktu[waktu].toLowerCase()}.`;
+  return note.trim() ? `${base} Detail: ${note.trim()}` : base;
+}

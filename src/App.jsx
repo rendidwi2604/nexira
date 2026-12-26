@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import Logo from './components/Logo';
 import Services from './components/Services';
 import ProjectRing from './components/ProjectRing';
 import Journey from './components/Journey';
 import BriefForm from './components/BriefForm';
-import { STATS, TECH_STACK } from './data/nexira';
+import FloatingWhatsApp from './components/FloatingWhatsApp';
+import { STATS, TECH_STACK, buildBriefMessage } from './data/nexira';
 import {
   BlurText,
   ClickSpark,
@@ -29,6 +29,13 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('');
   const [show3D, setShow3D] = useState(false);
+  const [brief, setBrief] = useState({
+    jenis: 0,
+    dana: 1,
+    waktu: 1,
+    name: '',
+    note: '',
+  });
   const [theme, setTheme] = useState(() => {
     const attr = document.documentElement.getAttribute('data-theme');
     if (attr === 'light' || attr === 'dark') return attr;
@@ -37,19 +44,54 @@ export default function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
+  const briefMessage = buildBriefMessage(brief);
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     window.localStorage.setItem('nexira-theme', theme);
   }, [theme]);
 
-  // Defer WebGL Three.js initialization until after First Contentful Paint / browser idle
+  // Defer WebGL Three.js initialization off critical LCP/TBT path; wake immediately on idle or interaction
   useEffect(() => {
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(() => setShow3D(true), { timeout: 600 });
-      return () => window.cancelIdleCallback(id);
+    let activated = false;
+    let idleId = null;
+    let timerId = null;
+
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      setShow3D(true);
+      cleanup();
+    };
+
+    const scheduleIdle = () => {
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(activate, { timeout: 1400 });
+      } else {
+        timerId = window.setTimeout(activate, 900);
+      }
+    };
+
+    const cleanup = () => {
+      if (idleId && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timerId) window.clearTimeout(timerId);
+      window.removeEventListener('pointermove', activate);
+      window.removeEventListener('touchstart', activate);
+      window.removeEventListener('scroll', activate);
+      window.removeEventListener('load', scheduleIdle);
+    };
+
+    window.addEventListener('pointermove', activate, { passive: true, once: true });
+    window.addEventListener('touchstart', activate, { passive: true, once: true });
+    window.addEventListener('scroll', activate, { passive: true, once: true });
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
     }
-    const id = window.setTimeout(() => setShow3D(true), 60);
-    return () => window.clearTimeout(id);
+
+    return cleanup;
   }, []);
 
   useEffect(() => {
@@ -101,7 +143,7 @@ export default function App() {
   const scenePlaceholder = (
     <div className="hero-scene-wrap" aria-hidden="true">
       <div className="hero-scene-glow" />
-      <div id="gl" />
+      <div id="gl" className="hero-scene-placeholder" />
     </div>
   );
 
@@ -124,13 +166,6 @@ export default function App() {
                   href={`#${item.id}`}
                   aria-current={isAct ? 'true' : undefined}
                 >
-                  {isAct && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      className="nav-active-bg"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    />
-                  )}
                   <span className="nav-link-txt">{item.label}</span>
                 </a>
               );
@@ -143,7 +178,11 @@ export default function App() {
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
             >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'dark' ? (
+                <Sun size={15} aria-hidden="true" />
+              ) : (
+                <Moon size={15} aria-hidden="true" />
+              )}
             </button>
             <a
               className="btn nav-cta-desktop"
@@ -159,41 +198,37 @@ export default function App() {
               aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               aria-expanded={menuOpen}
             >
-              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+              {menuOpen ? (
+                <X size={18} aria-hidden="true" />
+              ) : (
+                <Menu size={18} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
       </nav>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="mobile-drawer"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </a>
-            ))}
+      {menuOpen && (
+        <div className="mobile-drawer drawer-in">
+          {NAV_ITEMS.map((item) => (
             <a
-              href="#kontak"
-              className="btn"
-              style={{ marginTop: 6 }}
+              key={item.id}
+              href={`#${item.id}`}
               onClick={() => setMenuOpen(false)}
             >
-              Hubungi kami
+              {item.label}
             </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          ))}
+          <a
+            href="#kontak"
+            className="btn"
+            style={{ marginTop: 6 }}
+            onClick={() => setMenuOpen(false)}
+          >
+            Hubungi kami
+          </a>
+        </div>
+      )}
 
       <header id="top" className="hero" ref={heroRef} onMouseMove={onHeroMove}>
         <div className="grid base" aria-hidden="true" />
@@ -213,16 +248,10 @@ export default function App() {
             <BlurText
               text="Website dan aplikasi buatan Nexira cepat dibuka, mudah dipakai, dan dirancang agar pengunjung berubah menjadi pesanan."
               className="sub"
-              delay={0.025}
-              duration={0.55}
+              delay={0.018}
             />
 
-            <motion.div
-              className="cta"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.24, duration: 0.5 }}
-            >
+            <div className="cta">
               <Magnet strength={0.18}>
                 <a className="btn" href="#kontak">
                   Mulai proyek
@@ -231,7 +260,7 @@ export default function App() {
               <a className="lk" href="#proyek">
                 Lihat proyek
               </a>
-            </motion.div>
+            </div>
           </div>
 
           {show3D ? (
@@ -301,7 +330,7 @@ export default function App() {
 
         <section id="kontak" className="ct2 cv-section" aria-labelledby="kontak-heading">
           <div className="wrap">
-            <BriefForm />
+            <BriefForm brief={brief} setBrief={setBrief} message={briefMessage} />
           </div>
         </section>
       </main>
@@ -312,6 +341,8 @@ export default function App() {
           <span>© 2026 Nexira. Semua hak dilindungi.</span>
         </div>
       </footer>
+
+      <FloatingWhatsApp message={briefMessage} />
     </ClickSpark>
   );
 }

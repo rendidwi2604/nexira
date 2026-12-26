@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -10,6 +9,14 @@ import {
 } from 'lucide-react';
 import { PROJECTS, PROJECT_CATEGORIES } from '../data/nexira';
 import { FadeContent, SpotlightCard } from './reactbits';
+
+function getWebpSet(pngPath) {
+  const stem = pngPath.replace(/\.png$/i, '');
+  return {
+    srcSet: `${stem}-480.webp 480w, ${stem}-800.webp 800w`,
+    fullWebp: `${stem}.webp`,
+  };
+}
 
 export default function ProjectRing() {
   const [viewMode, setViewMode] = useState(() =>
@@ -147,23 +154,40 @@ export default function ProjectRing() {
 
   const s = stateRef.current;
 
-  const renderPreview = (p, isGrid = false) => (
-    <div
-      className={`pv pv-img-wrap${isGrid ? ' pv-grid-img' : ''}${p.wide ? ' pv-wide-mat' : ''}`}
-      style={p.wide ? { background: p.matBg } : undefined}
-    >
-      <img
-        src={p.img}
-        alt={`Tampilan proyek ${p.n}`}
-        width={p.w}
-        height={p.h}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className={`pv-img${p.wide ? ' pv-img-framed' : ''}`}
-      />
-    </div>
-  );
+  const renderPreview = (p, isGrid = false) => {
+    const { srcSet } = getWebpSet(p.img);
+    return (
+      <div
+        className={`pv pv-img-wrap${isGrid ? ' pv-grid-img' : ''}${p.wide ? ' pv-wide-mat' : ''}`}
+        style={p.wide ? { background: p.matBg } : undefined}
+      >
+        <picture className="pv-pic">
+          <source
+            type="image/webp"
+            srcSet={srcSet}
+            sizes={isGrid ? '(max-width: 620px) 92vw, (max-width: 960px) 46vw, 350px' : '330px'}
+          />
+          <img
+            src={p.img}
+            alt={`Pratinjau proyek ${p.n}`}
+            width={p.w}
+            height={p.h}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className={`pv-img${p.wide ? ' pv-img-framed' : ''}`}
+          />
+        </picture>
+      </div>
+    );
+  };
+
+  const handleCardKey = (e, proj) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setSelected(proj);
+    }
+  };
 
   return (
     <>
@@ -178,13 +202,12 @@ export default function ProjectRing() {
         </FadeContent>
 
         <FadeContent delay={0.08} className="proj-toolbar">
-          <div className="proj-cats" role="tablist" aria-label="Kategori proyek">
+          <div className="proj-cats" role="group" aria-label="Filter kategori proyek">
             {PROJECT_CATEGORIES.map((c) => (
               <button
                 type="button"
                 key={c.id}
-                role="tab"
-                aria-selected={category === c.id}
+                aria-pressed={category === c.id}
                 className={`cat-pill${category === c.id ? ' on' : ''}`}
                 onClick={() => setCategory(c.id)}
               >
@@ -193,25 +216,23 @@ export default function ProjectRing() {
             ))}
           </div>
 
-          <div className="view-switch" role="tablist" aria-label="Tampilan proyek">
+          <div className="view-switch" role="group" aria-label="Pilih mode tampilan proyek">
             <button
               type="button"
-              role="tab"
-              aria-selected={viewMode === 'ring'}
+              aria-pressed={viewMode === 'ring'}
               className={viewMode === 'ring' ? 'on' : ''}
               onClick={() => setViewMode('ring')}
             >
-              <Orbit size={15} />
+              <Orbit size={15} aria-hidden="true" />
               <span>3D</span>
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={viewMode === 'grid'}
+              aria-pressed={viewMode === 'grid'}
               className={viewMode === 'grid' ? 'on' : ''}
               onClick={() => setViewMode('grid')}
             >
-              <LayoutGrid size={15} />
+              <LayoutGrid size={15} aria-hidden="true" />
               <span>Grid</span>
             </button>
           </div>
@@ -254,10 +275,14 @@ export default function ProjectRing() {
                 <article
                   key={p.id}
                   className="pcard"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Lihat detail proyek ${p.n}`}
                   style={{ transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}
                   onClick={() => {
                     if (s.moved < 8) setSelected(p);
                   }}
+                  onKeyDown={(e) => handleCardKey(e, p)}
                 >
                   {renderPreview(p, false)}
                   <div className="tx">
@@ -286,19 +311,20 @@ export default function ProjectRing() {
               aria-label="Proyek sebelumnya"
               onClick={() => rotateByStep(1)}
             >
-              <ChevronLeft size={18} />
+              <ChevronLeft size={18} aria-hidden="true" />
             </button>
-            <div className="ring-dots" role="tablist" aria-label="Pilih proyek">
+            <div className="ring-dots" role="group" aria-label="Navigasi kartu proyek">
               {filtered.map((p, idx) => (
                 <button
                   type="button"
                   key={p.id}
-                  role="tab"
-                  className={`ring-dot${activeIndex === idx ? ' on' : ''}`}
-                  aria-label={`Lihat ${p.n}`}
-                  aria-selected={activeIndex === idx}
+                  className={`ring-dot-hit${activeIndex === idx ? ' on' : ''}`}
+                  aria-label={`Fokus ke proyek ${p.n}`}
+                  aria-pressed={activeIndex === idx}
                   onClick={() => rotateToIndex(idx)}
-                />
+                >
+                  <span className="ring-dot-bar" aria-hidden="true" />
+                </button>
               ))}
             </div>
             <button
@@ -307,7 +333,7 @@ export default function ProjectRing() {
               aria-label="Proyek berikutnya"
               onClick={() => rotateByStep(-1)}
             >
-              <ChevronRight size={18} />
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
         </FadeContent>
@@ -320,19 +346,27 @@ export default function ProjectRing() {
                 tilt
                 onClick={() => setSelected(p)}
               >
-                {renderPreview(p, true)}
-                <div className="tx">
-                  <div className="pcard-head">
-                    <h3>{p.n}</h3>
-                    <ArrowUpRight size={18} className="pcard-arrow" aria-hidden="true" />
-                  </div>
-                  <p>{p.d}</p>
-                  <div className="pcard-tags">
-                    {p.t.map((tag) => (
-                      <span className="tag" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Lihat detail proyek ${p.n}`}
+                  className="proj-card-hit"
+                  onKeyDown={(e) => handleCardKey(e, p)}
+                >
+                  {renderPreview(p, true)}
+                  <div className="tx">
+                    <div className="pcard-head">
+                      <h3>{p.n}</h3>
+                      <ArrowUpRight size={18} className="pcard-arrow" aria-hidden="true" />
+                    </div>
+                    <p>{p.d}</p>
+                    <div className="pcard-tags">
+                      {p.t.map((tag) => (
+                        <span className="tag" key={tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </SpotlightCard>
@@ -341,35 +375,29 @@ export default function ProjectRing() {
         </div>
       )}
 
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            className="modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
+      {selected && (
+        <div
+          className="modal-backdrop modal-fade-in"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="modal-card modal-pop-in"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-project-title"
           >
-            <motion.div
-              className="modal-card"
-              initial={{ opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.97, y: 12 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="modal-project-title"
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="Tutup detail proyek"
+              onClick={() => setSelected(null)}
             >
-              <button
-                type="button"
-                className="modal-close"
-                aria-label="Tutup detail proyek"
-                onClick={() => setSelected(null)}
-              >
-                <X size={18} />
-              </button>
-              <div className="modal-pv modal-img-wrap">
+              <X size={18} aria-hidden="true" />
+            </button>
+            <div className="modal-pv modal-img-wrap">
+              <picture>
+                <source srcSet={getWebpSet(selected.img).fullWebp} type="image/webp" />
                 <img
                   src={selected.img}
                   alt={`Studi kasus ${selected.n}`}
@@ -378,33 +406,33 @@ export default function ProjectRing() {
                   decoding="async"
                   className="modal-img"
                 />
+              </picture>
+            </div>
+            <div className="modal-body">
+              <div className="modal-meta">
+                <span className="tag">{selected.role}</span>
+                <span className="tag">{selected.year}</span>
               </div>
-              <div className="modal-body">
-                <div className="modal-meta">
-                  <span className="tag">{selected.role}</span>
-                  <span className="tag">{selected.year}</span>
-                </div>
-                <h3 id="modal-project-title">{selected.n}</h3>
-                <p>{selected.summary}</p>
-                <div className="modal-tags">
-                  {selected.t.map((tag) => (
-                    <span className="tag" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  href="#kontak"
-                  className="btn"
-                  onClick={() => setSelected(null)}
-                >
-                  Buat proyek serupa
-                </a>
+              <h3 id="modal-project-title">{selected.n}</h3>
+              <p>{selected.summary}</p>
+              <div className="modal-tags">
+                {selected.t.map((tag) => (
+                  <span className="tag" key={tag}>
+                    {tag}
+                  </span>
+                ))}
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <a
+                href="#kontak"
+                className="btn"
+                onClick={() => setSelected(null)}
+              >
+                Buat proyek serupa
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

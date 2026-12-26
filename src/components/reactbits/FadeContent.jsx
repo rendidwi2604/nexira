@@ -1,38 +1,52 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * ReactBits-inspired FadeContent wrapper for smooth scroll reveals.
+ * ReactBits FadeContent — lightweight IntersectionObserver scroll reveal (0 KB external runtime).
  */
 export default function FadeContent({
   children,
   className = '',
   delay = 0,
-  duration = 0.7,
-  y = 26,
-  blur = false,
+  duration = 0.65,
+  y = 22,
 }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisible(true);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <motion.div
-      className={className}
-      initial={{
-        opacity: 0,
-        y,
-        filter: blur ? 'blur(6px)' : 'blur(0px)',
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-      }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
+    <div
+      ref={ref}
+      className={`rb-fade${visible ? ' on' : ''}${className ? ` ${className}` : ''}`}
+      style={{
+        '--rb-y': `${y}px`,
+        '--rb-dur': `${duration}s`,
+        '--rb-delay': `${delay}s`,
       }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
